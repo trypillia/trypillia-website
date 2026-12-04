@@ -243,12 +243,35 @@ class BrandLayouts {
         return this.wrapDocument(config, page["title"], false, activeKey, bodyMain);
     }
 
+    static fn wrapCodeBlocks(nodes) {
+        let out = [];
+        for (let node in nodes) {
+            if (node.nodeType == "element" && node.tag == "pre") {
+                List.push(out, H::div([["class", "code"]], [
+                    H::button([["class", "copy"], ["type", "button"]], [H::text("Копіювати")]),
+                    node
+                ]));
+            } else {
+                if ((node.nodeType == "element" || node.nodeType == "fragment") && List.length(node.children) > 0) {
+                    node.children = BrandLayouts::wrapCodeBlocks(node.children);
+                }
+                List.push(out, node);
+            }
+        }
+        return out;
+    }
+
+    static fn wrapCachedHtml(html) {
+        let out = String.replace(html, "<pre><code", "<div class=\"code\"><button class=\"copy\" type=\"button\">Копіювати</button><pre><code");
+        return String.replace(out, "</code></pre>", "</code></pre></div>");
+    }
+
     fn renderDocs(ctx) {
         let config = ctx["config"];
         let page = ctx["page"];
         let contentNodes = (Map.has(page, "nodes") && page["nodes"] != nil)
-            ? page["nodes"]
-            : [H::raw(page["html"])];
+            ? BrandLayouts::wrapCodeBlocks(page["nodes"])
+            : [H::raw(BrandLayouts::wrapCachedHtml(page["html"]))];
         let docChildren = [BrandLayouts::buildCrumbs(config, page)];
         for (let n in contentNodes) { List.push(docChildren, n); }
         let bodyMain = H::section([["class", "band"]], [
