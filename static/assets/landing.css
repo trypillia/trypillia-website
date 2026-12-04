@@ -72,6 +72,10 @@ body.land { --paper:#09090B; --surface:#111114; --line:#26262B; --ink:#FAFAFA; -
 .page-frame > .wrap { max-width: none; padding: 0; }
 .land .docs { padding: 0; }
 .land .sidebar details { border-top: 1px solid var(--line); }
+.land .sidebar .n { background: var(--surface); border: 1px solid var(--line); border-radius: 99px; padding: .05rem .45rem; min-width: 1.5rem; text-align: center; opacity: 1; }
+.land .sidebar li a:hover .n { background: var(--paper); color: var(--ink); }
+.land .sidebar li a[aria-current] .n { background: rgba(9,9,11,.14); border-color: rgba(9,9,11,.22); color: var(--paper); }
+.land .rows .n { background: var(--surface); border: 1px solid var(--line); border-radius: 99px; padding: .1rem .55rem; min-width: 1.8rem; text-align: center; }
 .land .rows, .land .facts, .land .list-top { border-top: 1px solid var(--line); }
 .land .code, .land .cli { border: 1px solid var(--line); }
 .land .search input { border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
