@@ -27,14 +27,14 @@ trypillia build.try build
 
 ```
 trypillia-website/
-├── build.try                 # TrypSSG build and dev server entry point
-├── trypssg.json              # Site configuration
-├── tryp.json                 # TrypPM package manifest
-├── content/                  # Markdown documentation (language guide & stdlib)
-├── partials/                 # HTML partials (landing, spec, packages, legal)
-├── layouts/BrandLayouts.try  # Site layouts (header, sidebar, rows, footer)
-├── data/docs-nav.json        # Navigation metadata for language and stdlib docs
-└── static/                   # Brand CSS, JS, SVG scenes, icons, install scripts
++-- build.try                 # TrypSSG build and dev server entry point
++-- trypssg.json              # Site configuration
++-- tryp.json                 # TrypPM package manifest
++-- content/                  # Markdown documentation (language guide & stdlib)
++-- partials/                 # HTML partials (landing, spec, packages, legal)
++-- layouts/BrandLayouts.try  # Site layouts (header, sidebar, rows, footer)
++-- data/docs-nav.json        # Navigation metadata for language and stdlib docs
+\-- static/                   # Brand CSS, JS, SVG scenes, icons, install scripts
 ```
 
 ## Deployment
