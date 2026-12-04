@@ -1,0 +1,28 @@
+import "tryp_modules/trypssg/src/core/Config.try";
+import "tryp_modules/trypssg/src/site/Build.try";
+import "tryp_modules/trypssg/src/site/LayoutRegistry.try";
+import "layouts/BrandLayouts.try";
+use TrypSSG.Core.Config;
+use TrypSSG.Site.Build;
+use TrypSSG.Site.LayoutRegistry;
+use TrypilliaSite.BrandLayouts;
+
+let args = OS.args();
+let root = List.length(args) > 0 && args[0] != "build" ? args[0] : (List.length(args) > 1 ? args[1] : ".");
+
+let settings = Config::fromFile(root + "/trypssg.json", root);
+if (settings["error"] != nil) {
+    print(settings["error"]);
+    OS.exit(1);
+}
+
+let registry = LayoutRegistry();
+let brand = BrandLayouts(root);
+brand.registerAll(registry);
+
+let error = Build::run(settings["config"], nil, nil, registry);
+if (error != nil) {
+    print(error);
+    OS.exit(1);
+}
+print("Site built.");
