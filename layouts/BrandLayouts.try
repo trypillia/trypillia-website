@@ -224,6 +224,12 @@ class BrandLayouts {
         let page = ctx["page"];
         let partialPath = config.path(page["meta"]["partial"]);
         let raw = Fs::read(partialPath);
+        if (raw != nil && String.includes(raw, "<!-- hero-scene -->")) {
+            let heroSvg = Fs::read(config.path("partials/hero-scene.svg"));
+            if (heroSvg != nil) {
+                raw = String.replace(raw, "<!-- hero-scene -->", heroSvg);
+            }
+        }
         let bodyMain = H::main([], [H::raw(raw != nil ? raw : page["html"])]);
         return this.wrapDocument(config, page["title"], true, "", bodyMain);
     }
