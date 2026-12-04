@@ -2,30 +2,26 @@
 
 [![Deploy Website](https://github.com/trypillia/trypillia-website/actions/workflows/deploy.yml/badge.svg)](https://github.com/trypillia/trypillia-website/actions/workflows/deploy.yml)
 
-The official website and documentation for the Trypillia programming language, powered by [`sv`](https://github.com/sveltejs/cli).
+The official website and documentation for the Trypillia programming language, powered by [TrypSSG](https://github.com/trypillia/trypssg).
 
 ![Trypillia website preview](assets/website-preview.png)
 
 ## Developing
 
-To run the website locally, install dependencies with `npm install` (or `pnpm install` / `yarn`), and start a development server:
+Make sure you have the [Trypillia](https://github.com/trypillia/trypillia-language) runtime and [TrypPM](https://github.com/trypillia/tryppm) installed, then install dependencies and start the local development server:
 
 ```sh
-npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
+tryppm install
+trypillia build.try serve --port 8000
 ```
 
 ## Building
 
-To create a production version of your app:
+To generate the production static site into `dist/`:
 
 ```sh
-npm run build
+trypillia build.try build
 ```
-
-You can preview the production build with `npm run preview`.
 
 ## Deployment
 
