@@ -1,0 +1,10 @@
+{
+  "name": "trypillia-website",
+  "version": "1.0.0",
+  "description": "Official Trypillia programming language website and documentation built with TrypSSG.",
+  "author": "Serhii Cherneha",
+  "entry": "build.try",
+  "dependencies": {
+    "github:trypillia/trypssg": "main"
+  }
+}
