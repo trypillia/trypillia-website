@@ -1,6 +1,7 @@
 /* landing: dark frame, bordered cells, motion everywhere (respects reduced-motion) */
 body.land { --paper:#09090B; --surface:#111114; --line:#26262B; --ink:#FAFAFA; --mute:#A1A1AA; --accent-ink:#FF7A5C; --code-bg:#111114; }
-.land .site-header { background: rgba(9,9,11,.8); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+.land .site-header { background: rgba(9,9,11,.8); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); transition: transform .25s ease; }
+.land .site-header.hidden:not(:has(.menu[open])) { transform: translateY(-100%); }
 .land .btn:hover { border-color: var(--accent); } .land .btn-primary:hover { background: var(--accent); color: #09090B; }
 .band { border-top: 1px solid var(--line); position: relative; margin-bottom: 0; }
 .frame { max-width: var(--w); margin: 0 auto; border-left: 1px solid var(--line); border-right: 1px solid var(--line); position: relative; }
