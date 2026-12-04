@@ -1,16 +1,31 @@
 import "tryp_modules/trypssg/src/core/Config.try";
 import "tryp_modules/trypssg/src/site/Build.try";
+import "tryp_modules/trypssg/src/site/DevServer.try";
 import "tryp_modules/trypssg/src/site/LayoutRegistry.try";
 import "tryp_modules/trypssg/src/util/Fs.try";
 import "layouts/BrandLayouts.try";
 use TrypSSG.Core.Config;
 use TrypSSG.Site.Build;
+use TrypSSG.Site.DevServer;
 use TrypSSG.Site.LayoutRegistry;
 use TrypSSG.Util.Fs;
 use TrypilliaSite.BrandLayouts;
 
 let args = OS.args();
-let root = List.length(args) > 0 && args[0] != "build" ? args[0] : (List.length(args) > 1 ? args[1] : ".");
+let cmd = List.length(args) > 0 ? args[0] : "build";
+let root = ".";
+let port = 8000;
+
+let i = 1;
+while (i < List.length(args)) {
+    if (args[i] == "--port" && i + 1 < List.length(args)) {
+        port = String.toNumber(args[i + 1]);
+        i = i + 2;
+    } else {
+        root = args[i];
+        i = i + 1;
+    }
+}
 
 let settings = Config::fromFile(root + "/trypssg.json", root);
 if (settings["error"] != nil) {
@@ -22,10 +37,23 @@ let registry = LayoutRegistry();
 let brand = BrandLayouts(root);
 brand.registerAll(registry);
 
-let error = Build::run(settings["config"], nil, nil, registry);
-if (error != nil) {
-    print(error);
-    OS.exit(1);
+let write404 = fn(config) {
+    Fs::write(config.path(config.outDir) + "/404.html", brand.renderNotFound(config));
+};
+
+if (cmd == "serve" || cmd == "dev") {
+    let server = DevServer(root, port, registry, write404);
+    let err = server.start();
+    if (err != nil) {
+        print(err);
+        OS.exit(1);
+    }
+} else {
+    let error = Build::run(settings["config"], nil, nil, registry);
+    if (error != nil) {
+        print(error);
+        OS.exit(1);
+    }
+    write404(settings["config"]);
+    print("Site built.");
 }
-Fs::write(settings["config"].path(settings["config"].outDir) + "/404.html", brand.renderNotFound(settings["config"]));
-print("Site built.");
