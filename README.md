@@ -39,7 +39,7 @@ trypillia-website/
 
 ## Deployment
 
-The website is automatically deployed to GitHub Pages on every push to the `main` branch via GitHub Actions.
+The website is automatically built with TrypSSG and deployed to GitHub Pages on every push to the `main` branch via [GitHub Actions](.github/workflows/deploy.yml).
 
 ## Contributing
 
