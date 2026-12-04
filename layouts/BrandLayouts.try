@@ -112,7 +112,6 @@ class BrandLayouts {
         return H::footer([["class", "site-footer"]], [
             H::div([["class", "wrap"]], [
                 H::div([], [
-                    BrandLayouts::markIcon(),
                     H::raw("&copy; 2026 Trypillia Authors. Ліцензовано під CSSM Unlimited License v2.0 (CSSM-ULv2).")
                 ]),
                 H::nav([], [
