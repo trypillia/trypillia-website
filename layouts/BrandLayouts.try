@@ -9,10 +9,16 @@ use TrypSSG.Core.Router;
 
 class BrandLayouts {
     let navData;
+    let cachedFoot;
+    let cachedFooter;
+    let cachedHeaders;
 
     fn init(root) {
         let raw = Fs::read(root + "/data/docs-nav.json");
         this.navData = raw != nil ? Json.parse(raw) : {"language": [], "modules": []};
+        this.cachedFoot = nil;
+        this.cachedFooter = nil;
+        this.cachedHeaders = {};
     }
 
     static fn markSprite() {
@@ -117,14 +123,23 @@ class BrandLayouts {
         ]);
     }
 
-    static fn wrapDocument(config, pageTitle, isLanding, activeKey, bodyMain) {
+    fn wrapDocument(config, pageTitle, isLanding, activeKey, bodyMain) {
         let base = config.basePath();
+        if (!Map.has(this.cachedHeaders, activeKey)) {
+            this.cachedHeaders[activeKey] = BrandLayouts::header(config, activeKey).render();
+        }
+        if (this.cachedFoot == nil) {
+            this.cachedFoot = BrandLayouts::footBand(config).render();
+        }
+        if (this.cachedFooter == nil) {
+            this.cachedFooter = BrandLayouts::siteFooter(config).render();
+        }
         let bodyNodes = [
             H::raw(BrandLayouts::markSprite()),
-            BrandLayouts::header(config, activeKey),
+            H::raw(this.cachedHeaders[activeKey]),
             bodyMain,
-            BrandLayouts::footBand(config),
-            BrandLayouts::siteFooter(config),
+            H::raw(this.cachedFoot),
+            H::raw(this.cachedFooter),
             H::script([["src", Router::withBase(base, "/assets/site.js")]], [])
         ];
         let doc = H::html([["lang", config.lang]], [
@@ -211,7 +226,7 @@ class BrandLayouts {
         let partialPath = config.path(page["meta"]["partial"]);
         let raw = Fs::read(partialPath);
         let bodyMain = H::main([], [H::raw(raw != nil ? raw : page["html"])]);
-        return BrandLayouts::wrapDocument(config, page["title"], true, "", bodyMain);
+        return this.wrapDocument(config, page["title"], true, "", bodyMain);
     }
 
     fn renderBrandPage(ctx) {
@@ -225,7 +240,7 @@ class BrandLayouts {
         let bodyMain = H::section([["class", "band"]], [
             H::div([["class", "frame page-frame"]], [H::raw(raw != nil ? raw : "")])
         ]);
-        return BrandLayouts::wrapDocument(config, page["title"], false, activeKey, bodyMain);
+        return this.wrapDocument(config, page["title"], false, activeKey, bodyMain);
     }
 
     fn renderDocs(ctx) {
@@ -244,7 +259,7 @@ class BrandLayouts {
                 ])
             ])
         ]);
-        return BrandLayouts::wrapDocument(config, page["title"], false, "docs", bodyMain);
+        return this.wrapDocument(config, page["title"], false, "docs", bodyMain);
     }
 
     fn registerAll(registry) {
