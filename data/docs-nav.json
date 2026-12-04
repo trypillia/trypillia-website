@@ -789,6 +789,74 @@
           "summary": "Додає обробники результату."
         }
       ]
+    },
+    {
+      "slug": "FFI",
+      "title": "FFI",
+      "description": "Завантаження нативних динамічних бібліотек (.so, .dylib, .dll) через libffi.",
+      "methods": [
+        {
+          "name": "open",
+          "label": "open()",
+          "summary": "Відкриває динамічну бібліотеку за шляхом або назвою."
+        },
+        {
+          "name": "nullPointer",
+          "label": "nullPointer()",
+          "summary": "Створює нульовий вказівник FFIPointer."
+        }
+      ]
+    },
+    {
+      "slug": "FFILibrary",
+      "title": "FFILibrary",
+      "description": "Завантажена нативна бібліотека для оголошення й виклику C-функцій.",
+      "methods": [
+        {
+          "name": "define",
+          "label": "define()",
+          "summary": "Оголошує C-функцію за назвою, типом повернення та типами аргументів."
+        },
+        {
+          "name": "call",
+          "label": "call()",
+          "summary": "Одноразово викликає C-функцію без попереднього define()."
+        },
+        {
+          "name": "close",
+          "label": "close()",
+          "summary": "Закриває дескриптор бібліотеки та вивільняє ресурси."
+        }
+      ]
+    },
+    {
+      "slug": "FFIFunction",
+      "title": "FFIFunction",
+      "description": "Привʼязана нативна C-функція, створена через FFILibrary.define().",
+      "methods": [
+        {
+          "name": "call",
+          "label": "call()",
+          "summary": "Викликає оголошену нативну функцію з переданими аргументами."
+        }
+      ]
+    },
+    {
+      "slug": "FFIPointer",
+      "title": "FFIPointer",
+      "description": "Непрозорий вказівник на памʼять C (void*).",
+      "methods": [
+        {
+          "name": "isNull",
+          "label": "isNull()",
+          "summary": "Перевіряє, чи є вказівник нульовим (NULL)."
+        },
+        {
+          "name": "address",
+          "label": "address()",
+          "summary": "Повертає числову адресу вказівника в памʼяті."
+        }
+      ]
     }
   ]
 }
