@@ -426,6 +426,24 @@ class BrandLayouts {
         return this.wrapDocument(config, page["title"], false, "docs", bodyMain);
     }
 
+    fn renderNotFound(config) {
+        let base = config.basePath();
+        let bodyMain = H::section([["class", "band"]], [
+            H::div([["class", "frame page-frame"]], [
+                H::main([["class", "wrap"], ["style", "padding:3rem 0"]], [
+                    H::p([["style", "font:700 clamp(3rem,8vw,5rem)/1 var(--mono);color:var(--accent);letter-spacing:-.04em;margin-bottom:1rem"]], [H::text("404")]),
+                    H::h2([], [H::text("Сторінку не знайдено")]),
+                    H::p([["style", "margin-bottom:1.75rem"]], [H::text("Можливо, сторінку було переміщено або посилання містить помилку.")]),
+                    H::div([["class", "actions"]], [
+                        H::a([["class", "btn btn-primary"], ["href", Router::withBase(base, "/")]], [H::text("На головну")]),
+                        H::a([["class", "btn"], ["href", Router::withBase(base, "/docs/")]], [H::text("Документація")])
+                    ])
+                ])
+            ])
+        ]);
+        return this.wrapDocument(config, "404 — Сторінку не знайдено", false, "", bodyMain);
+    }
+
     fn registerAll(registry) {
         let self = this;
         registry.register("brand-landing", fn(ctx) { return self.renderLanding(ctx); });
