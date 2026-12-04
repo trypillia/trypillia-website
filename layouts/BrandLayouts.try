@@ -1,0 +1,256 @@
+namespace TrypilliaSite;
+
+import "../tryp_modules/trypssg/src/html/H.try";
+import "../tryp_modules/trypssg/src/util/Fs.try";
+import "../tryp_modules/trypssg/src/core/Router.try";
+use TrypSSG.Html.H;
+use TrypSSG.Util.Fs;
+use TrypSSG.Core.Router;
+
+class BrandLayouts {
+    let navData;
+
+    fn init(root) {
+        let raw = Fs::read(root + "/data/docs-nav.json");
+        this.navData = raw != nil ? Json.parse(raw) : {"language": [], "modules": []};
+    }
+
+    static fn markSprite() {
+        return "<svg width=\"0\" height=\"0\" style=\"position:absolute\" aria-hidden=\"true\"><symbol id=\"mark\" viewBox=\"180 180 664 664\">"
+            + "<path fill=\"currentColor\" d=\"M 431.6 512.0 A 254.6 254.6 0 0 1 722.4 260.0 A 328.3 328.3 0 0 0 217.3 367.3 A 207.7 207.7 0 0 0 453.3 566.9 A 80.4 80.4 0 0 1 431.6 512.0 Z\"/>"
+            + "<path fill=\"currentColor\" d=\"M 552.2 581.6 A 254.6 254.6 0 0 1 188.5 455.8 A 328.3 328.3 0 0 0 534.1 839.6 A 207.7 207.7 0 0 0 588.9 535.4 A 80.4 80.4 0 0 1 552.2 581.6 Z\"/>"
+            + "<path fill=\"#FF5A36\" d=\"M 552.2 442.4 A 254.6 254.6 0 0 1 625.0 820.2 A 328.3 328.3 0 0 0 784.6 329.1 A 207.7 207.7 0 0 0 493.8 433.7 A 80.4 80.4 0 0 1 552.2 442.4 Z\"/>"
+            + "</symbol></svg>";
+    }
+
+    static fn markIcon() {
+        return H::raw("<svg class=\"mark\" aria-hidden=\"true\"><use href=\"#mark\"/></svg>");
+    }
+
+    static fn head(config, pageTitle, isLanding) {
+        let base = config.basePath();
+        let fullTitle = isLanding ? pageTitle : (pageTitle + " — Trypillia");
+        let nodes = [
+            H::meta([["charset", "utf-8"]]),
+            H::meta([["name", "viewport"], ["content", "width=device-width, initial-scale=1"]]),
+            H::title([], [H::text(fullTitle)]),
+            H::meta([["name", "description"], ["content", config.description]]),
+            H::meta([["name", "theme-color"], ["content", "#09090B"]]),
+            H::voidEl("link", [["rel", "icon"], ["href", Router::withBase(base, "/assets/logo-squircle.svg")], ["type", "image/svg+xml"]]),
+            H::voidEl("link", [["rel", "preconnect"], ["href", "https://fonts.googleapis.com"]]),
+            H::voidEl("link", [["rel", "preconnect"], ["href", "https://fonts.gstatic.com"], ["crossorigin", nil]]),
+            H::voidEl("link", [["rel", "stylesheet"], ["href", "https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"]]),
+            H::voidEl("link", [["rel", "stylesheet"], ["href", Router::withBase(base, "/assets/brand.css")]]),
+            H::voidEl("link", [["rel", "stylesheet"], ["href", Router::withBase(base, "/assets/landing.css")]]),
+            H::raw("<script>document.documentElement.classList.add(\"js\")</script>")
+        ];
+        return H::head([], nodes);
+    }
+
+    static fn header(config, activeKey) {
+        let base = config.basePath();
+        let items = [
+            {"key": "docs", "label": "Документація", "href": Router::withBase(base, "/docs/")},
+            {"key": "spec", "label": "Специфікація", "href": Router::withBase(base, "/spec/")},
+            {"key": "packages", "label": "Пакунки", "href": Router::withBase(base, "/packages/")},
+            {"key": "github", "label": "GitHub", "href": "https://github.com/trypillia/trypillia-language"}
+        ];
+        let deskLinks = [];
+        let mobLinks = [];
+        for (let item in items) {
+            let attrs = [["href", item["href"]]];
+            if (item["key"] == activeKey) { List.push(attrs, ["aria-current", "page"]); }
+            List.push(deskLinks, H::a(attrs, [H::text(item["label"])]));
+            List.push(mobLinks, H::a([["href", item["href"]]], [H::text(item["label"])]));
+        }
+        let brand = H::a([["class", "brand"], ["href", Router::withBase(base, "/")]], [BrandLayouts::markIcon(), H::text("Trypillia")]);
+        let nav = H::nav([["class", "nav"], ["aria-label", "Основна навігація"]], deskLinks);
+        let menu = H::details([["class", "menu"]], [
+            H::summary([], [H::text("Меню")]),
+            H::nav([["aria-label", "Мобільна навігація"]], mobLinks)
+        ]);
+        return H::header([["class", "site-header"]], [H::div([["class", "wrap"]], [brand, nav, menu])]);
+    }
+
+    static fn footBand(config) {
+        let base = config.basePath();
+        return H::section([["class", "band"]], [
+            H::div([["class", "frame foot"]], [
+                H::div([], [
+                    H::div([["class", "brand"]], [BrandLayouts::markIcon(), H::text("Trypillia")]),
+                    H::p([["style", "margin-top:.75rem;font-size:.9rem"]], [H::text("Динамічно типізована мова загального призначення.")])
+                ]),
+                H::div([], [
+                    H::el("h4", [], [H::text("Документація")]),
+                    H::a([["href", Router::withBase(base, "/docs/language/")]], [H::text("Мова")]),
+                    H::a([["href", Router::withBase(base, "/docs/stdlib/")]], [H::text("Стандартна бібліотека")]),
+                    H::a([["href", Router::withBase(base, "/spec/")]], [H::text("Специфікація")])
+                ]),
+                H::div([], [
+                    H::el("h4", [], [H::text("Ресурси")]),
+                    H::a([["href", Router::withBase(base, "/packages/")]], [H::text("Пакунки")]),
+                    H::a([["href", "https://github.com/trypillia/trypillia-language/releases"]], [H::text("Релізи")]),
+                    H::a([["href", "https://github.com/trypillia/trypillia-language"]], [H::text("GitHub")])
+                ]),
+                H::div([], [
+                    H::el("h4", [], [H::text("Правове")]),
+                    H::a([["href", Router::withBase(base, "/privacy/")]], [H::text("Конфіденційність")]),
+                    H::a([["href", Router::withBase(base, "/conduct/")]], [H::text("Код поведінки")])
+                ])
+            ])
+        ]);
+    }
+
+    static fn siteFooter(config) {
+        let base = config.basePath();
+        return H::footer([["class", "site-footer"]], [
+            H::div([["class", "wrap"]], [
+                H::div([], [
+                    BrandLayouts::markIcon(),
+                    H::raw("&copy; 2026 Trypillia Authors. Ліцензовано під CSSM Unlimited License v2.0 (CSSM-ULv2).")
+                ]),
+                H::nav([], [
+                    H::a([["href", Router::withBase(base, "/privacy/")]], [H::text("Політика конфіденційності")]),
+                    H::a([["href", Router::withBase(base, "/conduct/")]], [H::text("Код поведінки")])
+                ])
+            ])
+        ]);
+    }
+
+    static fn wrapDocument(config, pageTitle, isLanding, activeKey, bodyMain) {
+        let base = config.basePath();
+        let bodyNodes = [
+            H::raw(BrandLayouts::markSprite()),
+            BrandLayouts::header(config, activeKey),
+            bodyMain,
+            BrandLayouts::footBand(config),
+            BrandLayouts::siteFooter(config),
+            H::script([["src", Router::withBase(base, "/assets/site.js")]], [])
+        ];
+        let doc = H::html([["lang", config.lang]], [
+            BrandLayouts::head(config, pageTitle, isLanding),
+            H::body([["class", "land"]], bodyNodes)
+        ]);
+        return "<!doctype html>\n" + doc.render() + "\n";
+    }
+
+    fn buildSidebar(config, currentUrl) {
+        let base = config.basePath();
+        let langItems = [];
+        let overviewUrl = Router::withBase(base, "/docs/language/");
+        let ovAttrs = [["href", overviewUrl]];
+        if (currentUrl == overviewUrl) { List.push(ovAttrs, ["aria-current", "page"]); }
+        List.push(langItems, H::li([], [H::a(ovAttrs, [H::text("Огляд")])]));
+
+        for (let topic in this.navData["language"]) {
+            let url = Router::withBase(base, "/docs/language/" + topic["slug"] + "/");
+            let attrs = [["href", url]];
+            if (currentUrl == url) { List.push(attrs, ["aria-current", "page"]); }
+            List.push(langItems, H::li([], [H::a(attrs, [H::text(topic["title"])])]));
+        }
+
+        let modItems = [];
+        let allModsUrl = Router::withBase(base, "/docs/stdlib/");
+        let allAttrs = [["href", allModsUrl]];
+        if (currentUrl == allModsUrl) { List.push(allAttrs, ["aria-current", "page"]); }
+        List.push(modItems, H::li([], [H::a(allAttrs, [H::text("Усі модулі")])]));
+
+        for (let mod in this.navData["modules"]) {
+            let url = Router::withBase(base, "/docs/stdlib/" + mod["slug"] + "/");
+            let attrs = [["href", url]];
+            if (currentUrl == url || String.startsWith(currentUrl, url)) {
+                List.push(attrs, ["aria-current", "page"]);
+            }
+            let count = "" + List.length(mod["methods"]);
+            List.push(modItems, H::li([], [
+                H::a(attrs, [H::text(mod["title"] + " "), H::span([["class", "n"]], [H::text(count)])])
+            ]));
+        }
+
+        return H::aside([["class", "sidebar"], ["aria-label", "Розділи документації"]], [
+            H::details([["open", nil]], [H::summary([], [H::text("Мова Trypillia")]), H::ul([], langItems)]),
+            H::details([["open", nil]], [H::summary([], [H::text("Стандартна бібліотека")]), H::ul([], modItems)])
+        ]);
+    }
+
+    static fn buildCrumbs(config, page) {
+        let base = config.basePath();
+        let meta = page["meta"];
+        let nodes = [H::a([["href", Router::withBase(base, "/")]], [H::text("Trypillia")])];
+        let url = page["url"];
+        let docsUrl = Router::withBase(base, "/docs/");
+        if (url != docsUrl) {
+            List.push(nodes, H::text(" / "));
+            List.push(nodes, H::a([["href", docsUrl]], [H::text("Документація")]));
+        }
+        if (Map.has(meta, "section") && meta["section"] == "language") {
+            let langUrl = Router::withBase(base, "/docs/language/");
+            if (url != langUrl) {
+                List.push(nodes, H::text(" / "));
+                List.push(nodes, H::a([["href", langUrl]], [H::text("Мова Trypillia")]));
+            }
+        }
+        if (Map.has(meta, "module") && meta["module"] != nil) {
+            let stdUrl = Router::withBase(base, "/docs/stdlib/");
+            List.push(nodes, H::text(" / "));
+            List.push(nodes, H::a([["href", stdUrl]], [H::text("Стандартна бібліотека")]));
+            if (Map.has(meta, "method") && meta["method"] != nil) {
+                let modUrl = Router::withBase(base, "/docs/stdlib/" + meta["module"] + "/");
+                List.push(nodes, H::text(" / "));
+                List.push(nodes, H::a([["href", modUrl]], [H::text(meta["module"])]));
+            }
+        }
+        List.push(nodes, H::text(" / "));
+        List.push(nodes, H::span([], [H::text(page["title"])]));
+        return H::p([["class", "crumbs"]], nodes);
+    }
+
+    fn renderLanding(ctx) {
+        let config = ctx["config"];
+        let page = ctx["page"];
+        let partialPath = config.path(page["meta"]["partial"]);
+        let raw = Fs::read(partialPath);
+        let bodyMain = H::main([], [H::raw(raw != nil ? raw : page["html"])]);
+        return BrandLayouts::wrapDocument(config, page["title"], true, "", bodyMain);
+    }
+
+    fn renderBrandPage(ctx) {
+        let config = ctx["config"];
+        let page = ctx["page"];
+        let meta = page["meta"];
+        let activeKey = Map.has(meta, "nav") ? meta["nav"] : "";
+        let raw = (Map.has(meta, "partial") && meta["partial"] != nil)
+            ? Fs::read(config.path(meta["partial"]))
+            : page["html"];
+        let bodyMain = H::section([["class", "band"]], [
+            H::div([["class", "frame page-frame"]], [H::raw(raw != nil ? raw : "")])
+        ]);
+        return BrandLayouts::wrapDocument(config, page["title"], false, activeKey, bodyMain);
+    }
+
+    fn renderDocs(ctx) {
+        let config = ctx["config"];
+        let page = ctx["page"];
+        let contentNodes = (Map.has(page, "nodes") && page["nodes"] != nil)
+            ? page["nodes"]
+            : [H::raw(page["html"])];
+        let docChildren = [BrandLayouts::buildCrumbs(config, page)];
+        for (let n in contentNodes) { List.push(docChildren, n); }
+        let bodyMain = H::section([["class", "band"]], [
+            H::div([["class", "frame page-frame"]], [
+                H::div([["class", "docs"]], [
+                    this.buildSidebar(config, page["url"]),
+                    H::main([["class", "doc"]], docChildren)
+                ])
+            ])
+        ]);
+        return BrandLayouts::wrapDocument(config, page["title"], false, "docs", bodyMain);
+    }
+
+    fn registerAll(registry) {
+        let self = this;
+        registry.register("brand-landing", fn(ctx) { return self.renderLanding(ctx); });
+        registry.register("brand-page", fn(ctx) { return self.renderBrandPage(ctx); });
+        registry.register("brand-docs", fn(ctx) { return self.renderDocs(ctx); });
+    }
+}
