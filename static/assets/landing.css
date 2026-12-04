@@ -78,7 +78,6 @@ body.land { --paper:#09090B; --surface:#111114; --line:#26262B; --ink:#FAFAFA; -
 .land .list-group { list-style: none; border-top: 1px solid var(--line); margin-top: .75rem; }
 .land .list-group li { padding: .65rem 0; border-bottom: 1px solid var(--line); color: var(--mute); }
 .land .list-group strong { color: var(--ink); }
-.doc pre { background: var(--code-bg); color: var(--code-fg); border: 1px solid var(--line); border-radius: 14px; padding: 1.1rem 1.25rem; overflow-x: auto; font: 400 .9rem/1.7 var(--mono); margin: 1rem 0; }
 .hl-kw { color: var(--accent); font-weight: 500; }
 .hl-type { color: #FAFAFA; font-weight: 500; }
 .hl-str { color: #D4D4D8; }
