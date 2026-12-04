@@ -78,9 +78,9 @@ body.land { --paper:#09090B; --surface:#111114; --line:#26262B; --ink:#FAFAFA; -
 .land .list-group { list-style: none; border-top: 1px solid var(--line); margin-top: .75rem; }
 .land .list-group li { padding: .65rem 0; border-bottom: 1px solid var(--line); color: var(--mute); }
 .land .list-group strong { color: var(--ink); }
-.doc h2 { margin-top: 2.25rem; }
-.doc h2:first-of-type { margin-top: 0; }
-.doc h3 { margin-top: 2.25rem; }
+.doc > h2 { margin-top: 2.25rem; }
+.doc > h2:first-of-type { margin-top: 0; }
+.doc > h3 { margin-top: 2.25rem; }
 .doc .code { margin: 1.25rem 0 2rem; }
 .hl-kw { color: var(--accent); font-weight: 500; }
 .hl-type { color: #FAFAFA; font-weight: 500; }
