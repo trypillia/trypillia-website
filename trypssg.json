@@ -1,0 +1,14 @@
+{
+  "title": "Trypillia",
+  "description": "Динамічно типізована мова загального призначення для надійного ПЗ зі зрозумілим синтаксисом та передбачуваною продуктивністю.",
+  "lang": "uk",
+  "baseUrl": "https://tryp.pp.ua",
+  "contentDir": "content",
+  "assetsDir": "static",
+  "outDir": "dist",
+  "defaultLayout": "brand-docs",
+  "stylesheets": ["/assets/brand.css", "/assets/landing.css"],
+  "plugins": ["highlight"],
+  "cache": true,
+  "minify": false
+}
