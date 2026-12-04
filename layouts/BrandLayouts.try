@@ -266,17 +266,159 @@ class BrandLayouts {
         return String.replace(out, "</code></pre>", "</code></pre></div>");
     }
 
+    fn countTotalMethods() {
+        let total = 0;
+        for (let mod in this.navData["modules"]) {
+            total = total + List.length(mod["methods"]);
+        }
+        return total;
+    }
+
+    fn findModule(slug) {
+        for (let mod in this.navData["modules"]) {
+            if (mod["slug"] == slug) { return mod; }
+        }
+        return nil;
+    }
+
+    fn buildLanguageRows(config) {
+        let base = config.basePath();
+        let items = [];
+        for (let topic in this.navData["language"]) {
+            let href = Router::withBase(base, "/docs/language/" + topic["slug"] + "/");
+            List.push(items, H::li([], [
+                H::div([], [
+                    H::a([["class", "t"], ["href", href]], [H::text(topic["title"])]),
+                    H::p([["class", "d"]], [H::text(topic["description"])])
+                ])
+            ]));
+        }
+        return H::ul([["class", "rows"]], items);
+    }
+
+    fn renderDocsOverview(config) {
+        let base = config.basePath();
+        let modCount = "" + List.length(this.navData["modules"]);
+        let methodCount = "" + this.countTotalMethods();
+        return [
+            H::section([], [
+                H::h2([], [H::text("Документація Trypillia")]),
+                H::p([], [H::text("Опис мови програмування та її стандартної бібліотеки.")])
+            ]),
+            H::section([], [
+                H::h2([], [H::text("Мова програмування")]),
+                this.buildLanguageRows(config)
+            ]),
+            H::section([], [
+                H::h2([], [H::text("Стандартна бібліотека")]),
+                H::p([], [H::text(modCount + " модулів, " + methodCount + " задокументованих методів.")]),
+                H::ul([["class", "rows"]], [
+                    H::li([], [
+                        H::div([], [
+                            H::a([["class", "t"], ["href", Router::withBase(base, "/docs/stdlib/")]], [H::text("Усі модулі")]),
+                            H::p([["class", "d"]], [H::text("Список модулів із методами.")])
+                        ])
+                    ])
+                ])
+            ])
+        ];
+    }
+
+    fn renderLanguageOverview(config) {
+        return [
+            H::section([], [
+                H::h2([], [H::text("Мова Trypillia")]),
+                H::p([], [H::text("Trypillia — динамічно типізована мова загального призначення зі зрозумілим синтаксисом. Оберіть тему, щоб дізнатися більше про базові концепції мови.")])
+            ]),
+            this.buildLanguageRows(config)
+        ];
+    }
+
+    fn renderStdlibOverview(config) {
+        let base = config.basePath();
+        let modCount = "" + List.length(this.navData["modules"]);
+        let methodCount = "" + this.countTotalMethods();
+        let items = [];
+        for (let mod in this.navData["modules"]) {
+            let href = Router::withBase(base, "/docs/stdlib/" + mod["slug"] + "/");
+            let count = "" + List.length(mod["methods"]);
+            List.push(items, H::li([], [
+                H::div([], [
+                    H::a([["class", "t"], ["href", href]], [H::text(mod["title"])]),
+                    H::p([["class", "d"]], [H::text(mod["description"])])
+                ]),
+                H::span([["class", "n"]], [H::text(count)])
+            ]));
+        }
+        return [
+            H::section([], [
+                H::h2([], [H::text("Стандартна бібліотека")]),
+                H::p([], [H::text(modCount + " модулів, " + methodCount + " задокументованих методів.")])
+            ]),
+            H::ul([["class", "rows"]], items)
+        ];
+    }
+
+    fn renderModuleOverview(config, modSlug) {
+        let mod = this.findModule(modSlug);
+        if (mod == nil) { return nil; }
+        let base = config.basePath();
+        let count = "" + List.length(mod["methods"]);
+        let items = [];
+        for (let m in mod["methods"]) {
+            let href = Router::withBase(base, "/docs/stdlib/" + mod["slug"] + "/" + m["name"] + "/");
+            List.push(items, H::li([], [
+                H::div([], [
+                    H::a([["class", "t mono"], ["href", href]], [H::text(m["label"])]),
+                    H::p([["class", "d"]], [H::text(m["summary"])])
+                ])
+            ]));
+        }
+        return [
+            H::section([], [
+                H::h2([], [H::text(mod["title"])]),
+                H::p([], [H::text(mod["description"])])
+            ]),
+            H::section([], [
+                H::h3([], [H::text("Методи (" + count + ")")]),
+                H::ul([["class", "rows"]], items)
+            ])
+        ];
+    }
+
+    fn resolveOverviewNodes(config, page) {
+        let base = config.basePath();
+        let url = page["url"];
+        if (url == Router::withBase(base, "/docs/")) {
+            return this.renderDocsOverview(config);
+        }
+        if (url == Router::withBase(base, "/docs/language/")) {
+            return this.renderLanguageOverview(config);
+        }
+        if (url == Router::withBase(base, "/docs/stdlib/")) {
+            return this.renderStdlibOverview(config);
+        }
+        let meta = page["meta"];
+        if (Map.has(meta, "module") && meta["module"] != nil && (!Map.has(meta, "method") || meta["method"] == nil)) {
+            return this.renderModuleOverview(config, meta["module"]);
+        }
+        return nil;
+    }
+
     fn renderDocs(ctx) {
         let config = ctx["config"];
         let page = ctx["page"];
-        let contentNodes = (Map.has(page, "nodes") && page["nodes"] != nil)
-            ? BrandLayouts::wrapCodeBlocks(page["nodes"])
-            : [H::raw(BrandLayouts::wrapCachedHtml(page["html"]))];
+        let overviewNodes = this.resolveOverviewNodes(config, page);
+        let contentNodes = overviewNodes != nil
+            ? overviewNodes
+            : ((Map.has(page, "nodes") && page["nodes"] != nil)
+                ? BrandLayouts::wrapCodeBlocks(page["nodes"])
+                : [H::raw(BrandLayouts::wrapCachedHtml(page["html"]))]);
         let docChildren = [BrandLayouts::buildCrumbs(config, page)];
         for (let n in contentNodes) { List.push(docChildren, n); }
         let bodyMain = H::section([["class", "band"]], [
             H::div([["class", "frame page-frame"]], [
-                H::div([["class", "docs"]], [
+                H::div([["class", "wrap docs"]], [
                     this.buildSidebar(config, page["url"]),
                     H::main([["class", "doc"]], docChildren)
                 ])
