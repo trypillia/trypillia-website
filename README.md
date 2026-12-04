@@ -1,6 +1,7 @@
 # Trypillia Website
 
 [![Deploy Website](https://github.com/trypillia/trypillia-website/actions/workflows/deploy.yml/badge.svg)](https://github.com/trypillia/trypillia-website/actions/workflows/deploy.yml)
+[![License: CSSM Unlimited License v2.0](https://img.shields.io/badge/License-CSSM%20Unlimited%20License%20v2.0-blue.svg?logo=opensourceinitiative)](LICENSE)
 
 The official website and documentation for the Trypillia programming language, powered by [TrypSSG](https://github.com/trypillia/trypssg).
 
