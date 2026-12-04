@@ -23,6 +23,20 @@ To generate the production static site into `dist/`:
 trypillia build.try build
 ```
 
+## Project Structure
+
+```
+trypillia-website/
+├── build.try                 # TrypSSG build and dev server entry point
+├── trypssg.json              # Site configuration
+├── tryp.json                 # TrypPM package manifest
+├── content/                  # Markdown documentation (language guide & stdlib)
+├── partials/                 # HTML partials (landing, spec, packages, legal)
+├── layouts/BrandLayouts.try  # Site layouts (header, sidebar, rows, footer)
+├── data/docs-nav.json        # Navigation metadata for language and stdlib docs
+└── static/                   # Brand CSS, JS, SVG scenes, icons, install scripts
+```
+
 ## Deployment
 
 The website is automatically deployed to GitHub Pages on every push to the `main` branch via GitHub Actions.
