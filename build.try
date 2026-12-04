@@ -1,10 +1,12 @@
 import "tryp_modules/trypssg/src/core/Config.try";
 import "tryp_modules/trypssg/src/site/Build.try";
 import "tryp_modules/trypssg/src/site/LayoutRegistry.try";
+import "tryp_modules/trypssg/src/util/Fs.try";
 import "layouts/BrandLayouts.try";
 use TrypSSG.Core.Config;
 use TrypSSG.Site.Build;
 use TrypSSG.Site.LayoutRegistry;
+use TrypSSG.Util.Fs;
 use TrypilliaSite.BrandLayouts;
 
 let args = OS.args();
@@ -25,4 +27,5 @@ if (error != nil) {
     print(error);
     OS.exit(1);
 }
+Fs::write(settings["config"].path(settings["config"].outDir) + "/404.html", brand.renderNotFound(settings["config"]));
 print("Site built.");
