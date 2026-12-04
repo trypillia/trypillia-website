@@ -16,4 +16,15 @@ if (window.matchMedia('(max-width: 860px)').matches) {
   document.querySelectorAll('.cell').forEach(function (c) { c.addEventListener('pointermove', function (e) { var r = c.getBoundingClientRect(); c.style.setProperty('--mx', e.clientX - r.left + 'px'); c.style.setProperty('--my', e.clientY - r.top + 'px'); }); });
   var pre = document.getElementById('cmd'), tabs = document.querySelectorAll('.tabs button');
   tabs.forEach(function (b) { b.addEventListener('click', function () { tabs.forEach(function (x) { x.setAttribute('aria-selected', x === b); }); pre.innerHTML = '<b>$</b>' + b.dataset.cmd; }); });
+  var hdr = document.querySelector('.site-header');
+  if (hdr) {
+    var lastY = window.scrollY;
+    window.addEventListener('scroll', function () {
+      var y = window.scrollY;
+      if (y <= 64) { hdr.classList.remove('hidden'); }
+      else if (y > lastY + 6) { hdr.classList.add('hidden'); }
+      else if (y < lastY - 6) { hdr.classList.remove('hidden'); }
+      lastY = y;
+    }, { passive: true });
+  }
 })();
